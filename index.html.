@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commande de Glace - Interactive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ========================================================= */
+        /* == 1. STYLES CSS (Optimisation pour éviter les chevauchements) == */
+        /* ========================================================= */
+
+        :root {
+            --font-primary: 'Poppins', sans-serif;
+            --color-dark: #121212;
+            --color-blue-dark: #0A1931;
+            --color-white: #FFFFFF;
+            
+            /* Couleurs des produits */
+            --color-glacons: #3E63FF;
+            --color-glace-pilee: #00CC99; 
+            --color-carbo-ice: #FF3E63;
+            --color-light-teal: #75E6DA;
+
+            --card-bg-light: rgba(255, 255, 255, 0.95);
+            --button-secondary: #00CC99; /* Couleur de base pour les boutons +/- */
+        }
+
+        /* --- Styles Généraux et Layout --- */
+        body {
+            font-family: var(--font-primary);
+            margin: 0;
+            padding-top: 60px; 
+            padding-bottom: 100px; 
+            background-color: #f0f4f8;
+            /* Le fond est représenté par la couleur et le dégradé pour le visuel */
+            background: linear-gradient(to top, #cbe2e8, #a7c5d0);
+            color: var(--color-dark);
+        }
+
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: var(--color-blue-dark);
+            color: var(--color-white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+        }
+
+        .app-header__title {
+            font-size: 1.2em;
+            font-weight: 900;
+        }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .cart-icon__svg {
+            width: 28px;
+            height: 28px;
+            color: var(--color-white);
+        }
+
+        .cart-icon__count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--color-carbo-ice);
+            color: var(--color-white);
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7em;
+            font-weight: 700;
+            border: 2px solid var(--color-blue-dark);
+        }
+
+        .main-content {
+            max-width: 1300px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .main-content__heading {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--color-dark);
+        }
+
+        .product-grid {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        /* --- Styles du Composant Produit --- */
+
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            width: 300px; 
+            min-height: 480px; /* Assure un espace vertical suffisant */
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Modificateurs de couleur pour les cartes */
+        .product-card--blue { background-color: var(--color-glacons); }
+        .product-card--teal { background-color: var(--color-glace-pilee); }
+        .product-card--red { background-color: var(--color-carbo-ice); }
+
+        .product-card__header {
+            position: relative;
+            padding: 20px;
+            text-align: center;
+            color: var(--color-white);
+        }
+
+        .product-card__title {
+            margin: 0;
+            font-size: 1.8em;
+            font-weight: 900;
+        }
+
+        .product-card__badge {
+            position: absolute;
+            top: -20px;
+            right: 50%;
+            transform: translateX(50%) rotate(-5deg);
+            background-color: var(--color-carbo-ice);
+            color: var(--color-white);
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            border: 3px solid var(--color-white);
+        }
+        .product-card--teal .product-card__badge {
+            background-color: #FFC300;
+            color: var(--color-dark);
+        }
+
+        .product-card__content {
+            flex-grow: 1;
+            background-color: var(--card-bg-light);
+            color: var(--color-dark);
+            padding: 30px 20px 20px;
+            text-align: center;
+        }
+
+        .product-card__price {
+            font-size: 2.8em;
+            font-weight: 900;
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: var(--color-dark);
+        }
+        
+        /* Correction de l'espacement pour les descriptions */
+        .product-card__description {
+            font-size: 0.9em;
+            line-height: 1.5;
+            color: #666;
+            min-height: 100px; /* Espace garanti pour le texte */
+            margin-bottom: 10px;
+        }
+
+        .product-card__icon {
+            font-size: 2.5em;
+            margin-top: 15px;
+        }
+
+        .product-card__footer {
+            background-color: var(--card-bg-light);
+            padding: 25px 20px;
+        }
+
+        /* --- Sélecteur de Quantité --- */
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 250px;
+            margin: 0 auto;
+            border-radius: 50px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .quantity-selector__button {
+            background-color: var(--button-secondary);
+            color: var(--color-white);
+            border: none;
+            padding: 15px 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .product-card--blue .quantity-selector__button { background-color: var(--color-light-teal); }
+        .product-card--teal .quantity-selector__button { background-color: var(--color-glacons); }
+        .product-card--red .quantity-selector__button { background-color: var(--color-light-teal); }
+
+        .quantity-selector__button:hover {
+            filter: brightness(1.1);
+        }
+
+        .quantity-selector__display {
+            flex-grow: 1;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: 700;
+            padding: 0 5px;
+            color: var(--color-dark);
+        }
+        .quantity-selector__display::after {
+            content: " " attr(data-unit);
+            font-size: 0.7em;
+            font-weight: normal;
+            color: #777;
+        }
+
+        /* --- Options Panel --- */
+        .options-panel {
+            max-width: 900px;
+            margin: 20px auto 40px;
+            padding: 20px;
+            background-color: var(--card-bg-light);
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .option-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 1.1em;
+        }
+        .option-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Style du Toggle Switch (non modifié, car fonctionnel) */
+        .toggle-switch { position: relative; display: inline-block; width: 60px; height: 34px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; }
+        .slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 4px; bottom: 4px; background-color: white; transition: .4s; }
+        input:checked + .slider { background-color: var(--color-glacons); }
+        input:focus + .slider { box-shadow: 0 0 1px var(--color-glacons); }
+        input:checked + .slider:before { transform: translateX(26px); }
+        .slider.round { border-radius: 34px; }
+        .slider.round:before { border-radius: 50%; }
+
+        /* --- Barre de Commande Flottante --- */
+        .command-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--color-blue-dark);
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.2);
+            padding: 15px 0;
+            z-index: 90;
+        }
+
+        .command-bar__button {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 90%;
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 15px 30px;
+            background-color: var(--color-carbo-ice);
+            color: var(--color-white);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .command-bar__button:hover {
+            background-color: #E03050;
+        }
+
+        .command-bar__text {
+            font-size: 1.1em;
+            font-weight: 900;
+        }
+
+        .command-bar__total {
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <h1 class="app-header__title">COMMANDE DE GLACE</h1>
+        <div class="cart-icon">
+            <span class="cart-icon__count" id="cart-count">0</span>
+            <svg class="cart-icon__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <h2 class="main-content__heading">Choisissez vos produits :</h2>
+        <div class="product-grid">
+
+            <div class="product-card product-card--blue" data-product-id="glacons" data-price="1.00">
+                <div class="product-card__header">
+                    <h3 class="product-card__title">GLAÇONS</h3>
+                </div>
+                <div class="product-card__content">
+                    <p class="product-card__price">1€/KG</p>
+                    <p class="product-card__description">
+                        LIVRAISON EXPRESS 7J/7 - 08H/02H. Service disponible pour vos événements urgents. **Minimum 100 kg après 21h**.
+                    </p>
+                    <div class="product-card__icon">❄️</div>
+                </div>
+                <div class="product-card__footer">
+                    <div class="quantity-selector">
+                        <button class="quantity-selector__button quantity-selector__button--minus" aria-label="Diminuer la quantité">-</button>
+                        <span class="quantity-selector__display" data-quantity="0" data-unit="KG">0</span>
+                        <button class="quantity-selector__button quantity-selector__button--add" aria-label="Augmenter la quantité">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card product-card--teal" data-product-id="glace-pilee" data-price="1.20">
+                <div class="product-card__header">
+                    <h3 class="product-card__title">GLACE PILÉE</h3>
+                    <span class="product-card__badge">La meilleure Glace Pilée du 06</span>
+                </div>
+                <div class="product-card__content">
+                    <p class="product-card__price">1,20€/KG</p>
+                    <p class="product-card__description">
+                        Nous livrons rapidement et efficacement sur toute la Côte d'Azur : **de Monaco à Saint-Tropez**, en passant par Nice, Cannes, Antibes et Fréjus.
+                    </p>
+                    <div class="product-card__icon">🧊</div>
+                </div>
+                <div class="product-card__footer">
+                    <div class="quantity-selector">
+                        <button class="quantity-selector__button quantity-selector__button--minus" aria-label="Diminuer la quantité">-</button>
+                        <span class="quantity-selector__display" data-quantity="0" data-unit="KG">0</span>
+                        <button class="quantity-selector__button quantity-selector__button--add" aria-label="Augmenter la quantité">+</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="product-card product-card--red" data-product-id="carbo-ice" data-price="8.00">
+                <div class="product-card__header">
+                    <h3 class="product-card__title">CARBO ICE</h3>
+                </div>
+                <div class="product-card__content">
+                    <p class="product-card__price">8€/KG</p>
+                    <p class="product-card__description">
+                        La neige carbonique professionnelle, idéale pour des **effets scéniques (cocktails fumants)** ou le refroidissement extrême. Disponible pour l'événementiel et les particuliers.
+                    </p>
+                    <div class="product-card__icon">🔥</div>
+                </div>
+                <div class="product-card__footer">
+                    <div class="quantity-selector">
+                        <button class="quantity-selector__button quantity-selector__button--minus" aria-label="Diminuer la quantité">-</button>
+                        <span class="quantity-selector__display" data-quantity="0" data-unit="KG">0</span>
+                        <button class="quantity-selector__button quantity-selector__button--add" aria-label="Augmenter la quantité">+</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <h2 class="main-content__heading options-heading">Ajoutez des options :</h2>
+        <div class="options-panel">
+            <div class="option-item">
+                <span>**Boîte Isotherme** (petite, réutilisable : +10€)</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" data-option-id="isotherme" data-option-price="10.00">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+            <div class="option-item">
+                <span>Type d'événement (**Cocktail, Mariage, Fête**, etc.)</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" data-option-id="evenement">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="command-bar">
+        <button class="command-bar__button" onclick="alert('Fonctionnalité de paiement à implémenter. Panier actuel : ' + document.getElementById('final-total').textContent)">
+            <div class="command-bar__text">COMMANDER ET PAYER</div>
+            <div class="command-bar__total">TOTAL : <span id="final-total">0.00€</span></div>
+        </button>
+    </footer>
+
+    <script>
+        // ===========================================
+        // == 2. LOGIQUE JAVASCRIPT (Interactive) ==
+        // ===========================================
+
+        const cartState = {
+            products: {
+                'glacons': { quantity: 0, price: 1.00 },
+                'glace-pilee': { quantity: 0, price: 1.20 },
+                'carbo-ice': { quantity: 0, price: 8.00 }
+            },
+            options: {
+                'isotherme': { checked: false, price: 10.00 },
+                'evenement': { checked: false, price: 0.00 }
+            }
+        };
+
+        const finalTotalElement = document.getElementById('final-total');
+        const cartCountElement = document.getElementById('cart-count');
+
+        /**
+         * Calcule le total du panier et met à jour l'affichage.
+         */
+        function updateCartTotal() {
+            let subtotal = 0;
+            let itemCount = 0;
+
+            // Calculer le total des produits
+            for (const id in cartState.products) {
+                const product = cartState.products[id];
+                subtotal += product.quantity * product.price;
+                if (product.quantity > 0) {
+                    itemCount++;
+                }
+            }
+
+            // Calculer le total des options
+            for (const id in cartState.options) {
+                const option = cartState.options[id];
+                if (option.checked) {
+                    subtotal += option.price;
+                    // Compter les options payantes comme un article
+                    if (option.price > 0) {
+                        itemCount++; 
+                    }
+                }
+            }
+
+            // Mettre à jour l'affichage (Total format 0.00€)
+            finalTotalElement.textContent = subtotal.toFixed(2).replace('.', ',') + '€';
+            // Mettre à jour le nombre d'articles dans l'icône du panier
+            cartCountElement.textContent = itemCount; 
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- 1. Gestion des sélecteurs de quantité ---
+            document.querySelectorAll('.product-card').forEach(card => {
+                const productId = card.dataset.productId;
+                const display = card.querySelector('.quantity-selector__display');
+                const addButton = card.querySelector('.quantity-selector__button--add');
+                const minusButton = card.querySelector('.quantity-selector__button--minus');
+                
+                // Pas d'incrémentation (10 kg pour les glaçons/glace pilée, 1 kg pour le Carbo Ice)
+                const step = (productId === 'glacons' || productId === 'glace-pilee') ? 10 : 1;
+                
+                // Logique d'ajout
+                addButton.addEventListener('click', () => {
+                    cartState.products[productId].quantity += step;
+                    display.textContent = cartState.products[productId].quantity;
+                    updateCartTotal();
+                });
+
+                // Logique de retrait
+                minusButton.addEventListener('click', () => {
+                    if (cartState.products[productId].quantity >= step) {
+                        cartState.products[productId].quantity -= step;
+                    } else {
+                        cartState.products[productId].quantity = 0;
+                    }
+                    display.textContent = cartState.products[productId].quantity;
+                    updateCartTotal();
+                });
+            });
+
+            // --- 2. Gestion des options (Toggle Switches) ---
+            document.querySelectorAll('.options-panel input[type="checkbox"]').forEach(checkbox => {
+                const optionId = checkbox.dataset.optionId;
+
+                checkbox.addEventListener('change', () => {
+                    cartState.options[optionId].checked = checkbox.checked;
+                    updateCartTotal();
+                });
+            });
+
+            // Initialisation du total au chargement
+            updateCartTotal();
+        });
+    </script>
+</body>
+</html>
